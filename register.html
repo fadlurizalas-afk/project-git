@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register - Stockify Inventory Management</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="auth-body">
+    <div id="toastBox" class="toast-box"></div>
+
+    <div class="auth-split-container">
+      <!-- PANEL KIRI: BRANDING & INFO -->
+      <div class="auth-banner">
+        <div class="banner-top">
+          <h2>📦 Stockify</h2>
+          <span class="badge-system">INVENTORY SYSTEM v2.0</span>
+        </div>
+        <div class="banner-content">
+          <h1>Mulai Digitalisasi Gudang Anda.</h1>
+          <p>
+            Daftarkan akun baru dalam hitungan detik untuk mulai mencatat data
+            barang dan memantau nilai persediaan.
+          </p>
+          <ul class="banner-features">
+            <li>✔ Akses penuh ke dashboard analitik</li>
+            <li>✔ Kontrol stok masuk & stok keluar</li>
+            <li>✔ Keamanan sesi akun terintegrasi</li>
+          </ul>
+        </div>
+        <div class="banner-footer">
+          <small>Kelompok Sahabat • Project Git & Inventory</small>
+        </div>
+      </div>
+
+      <!-- PANEL KANAN: FORM REGISTER -->
+      <div class="auth-form-side">
+        <div class="auth-card">
+          <h3 class="auth-title">Buat Akun Baru</h3>
+          <p class="auth-desc">
+            Lengkapi formulir di bawah untuk membuat akses akun.
+          </p>
+
+          <form id="registerForm">
+            <label for="regName">Nama Lengkap</label>
+            <input
+              type="text"
+              id="regName"
+              placeholder="Masukkan nama lengkap"
+              required
+            />
+
+            <div class="form-row-2">
+              <div>
+                <label for="regUsername">Username</label>
+                <input
+                  type="text"
+                  id="regUsername"
+                  placeholder="Buat username"
+                  required
+                />
+              </div>
+              <div>
+                <label for="regRole">Jabatan / Role</label>
+                <select id="regRole" required>
+                  <option value="Staff Gudang">Staff Gudang</option>
+                  <option value="Administrator">Administrator</option>
+                  <option value="Supervisor">Supervisor</option>
+                </select>
+              </div>
+            </div>
+
+            <label for="regPassword">Password</label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="regPassword"
+                placeholder="Minimal 6 karakter"
+                minlength="6"
+                oninput="checkPasswordStrength(this.value)"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-pass"
+                onclick="togglePassword('regPassword', this)"
+              >
+                👁️
+              </button>
+            </div>
+            <div class="strength-bar-wrapper">
+              <div id="strengthBar" class="strength-bar"></div>
+            </div>
+            <small id="strengthText" class="strength-text"></small>
+
+            <label for="regConfirm">Konfirmasi Password</label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="regConfirm"
+                placeholder="Ulangi password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-pass"
+                onclick="togglePassword('regConfirm', this)"
+              >
+                👁️
+              </button>
+            </div>
+
+            <p id="registerError" class="auth-error"></p>
+
+            <button type="submit" class="btn-primary auth-btn">
+              Daftar & Buat Akun
+            </button>
+          </form>
+
+          <div class="auth-footer">
+            Sudah punya akun? <a href="login.html">Login di sini</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
