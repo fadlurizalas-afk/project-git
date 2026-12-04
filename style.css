@@ -12,15 +12,16 @@ body {
 }
 
 /* SIDEBAR */
-
-/* SIDEBAR */
 .sidebar {
     position: fixed;
+    top: 0;
+    left: 0;
     width: 240px;
     height: 100vh;
     background: #17243a;
     color: white;
-    padding: 24px 18px;
+    padding: 24px 18px 86px;
+    overflow-y: auto;
 }
 
 .sidebar,
@@ -110,11 +111,16 @@ body.sidebar-open .sidebar-toggle-btn i {
 }
 
 .sidebar-footer {
-    position: absolute;
-    bottom: 30px;
+    position: fixed;
+    bottom: 20px;
+    left: 18px;
+    z-index: 20;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
+    color: #ffffff;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .sidebar-footer small {
@@ -160,13 +166,14 @@ body.sidebar-collapsed .main-content {
     margin-left: 78px;
 }
 
-/* Mobile: sidebar tetap tampil atasnya, menu bisa dibuka-tutup */
+/* Mobile: menu bisa dibuka-tutup, footer tetap di pojok kiri bawah */
 @media (max-width: 700px) {
     .sidebar {
         position: static;
         width: 100%;
         height: auto;
         padding: 18px 16px;
+        overflow-y: visible;
     }
 
     body:not(.sidebar-open) .sidebar nav {
@@ -179,8 +186,26 @@ body.sidebar-collapsed .main-content {
         overflow-x: auto;
     }
 
+    body.sidebar-open .sidebar nav a {
+        white-space: nowrap;
+    }
+
     body.sidebar-collapsed .main-content {
         margin-left: 0;
+    }
+
+    .sidebar-footer {
+        position: fixed;
+        bottom: 14px;
+        left: 16px;
+        background: rgba(23, 36, 58, 0.94);
+        padding: 6px 10px;
+        border-radius: 8px;
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: 20px 14px 72px;
     }
 }
 

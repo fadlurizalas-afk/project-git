@@ -356,18 +356,36 @@ function renderAdminPage() {
         minInput.value = adminSettings.defaultMinStock;
     }
 
-    const uniqueCategories = new Set(
-        items.map(item => item.category).filter(Boolean)
-    ).size;
-    const outOfStockCount = items.filter(item => item.stock === 0).length;
+    const belowMinimumCount = items.filter(item => item.stock < item.minimum).length;
 
-    const catEl = document.getElementById("adminTotalCategories");
     const trxEl = document.getElementById("adminTotalTransactions");
-    const emptyEl = document.getElementById("adminOutOfStock");
+    const belowMinEl = document.getElementById("adminBelowMinimum");
 
-    if (catEl) catEl.textContent = uniqueCategories;
     if (trxEl) trxEl.textContent = transactions.length;
-    if (emptyEl) emptyEl.textContent = outOfStockCount;
+    if (belowMinEl) belowMinEl.textContent = belowMinimumCount;
+}
+
+async function saveDefaultMinStock() {
+    setFieldError("defaultMinStock", "defaultMinStockError", "");
+    const input = document.getElementById("defaultMinStock");
+    const rawVal = input.value.trim();
+    const minVal = Number(rawVal);
+
+    if (rawVal === "" || !Number.isInteger(minVal) || minVal < 1) {
+        setFieldError("defaultMinStock", "defaultMinStockError", "Batas minimum stok tidak boleh kosong (minimal 1).");
+        return;
+    }
+
+    adminSettings.defaultMinStock = minVal;
+    saveAdminData();
+
+    const modalMinInput = document.getElementById("minimum");
+    if (modalMinInput) {
+        modalMinInput.value = minVal;
+    }
+
+    renderAdminPage();
+    await showAlert("Tersimpan", `Batas minimum stok default disimpan ke ${minVal} unit.`, "success");
 }
 
 const adminProfileForm = document.getElementById("adminProfileForm");
@@ -594,28 +612,12 @@ document.getElementById("itemForm").addEventListener("submit", async function (e
     }
 });
 
-function editItem(id) {
-    const item = items.find(item => item.id === id);
-    if (!item) return;
-
-    clearFormErrors(ITEM_ERROR_FIELDS);
-    document.getElementById("editId").value = item.id;
-    document.getElementById("code").value = item.code;
-    document.getElementById("name").value = item.name;
-    document.getElementById("category").value = item.category;
-    document.getElementById("price").value = item.price;
-    document.getElementById("stock").value = item.stock;
-    document.getElementById("minimum").value = item.minimum;
-
-    document.getElementById("modalTitle").textContent = "Edit Barang";
-    document.getElementById("itemModal").style.display = "flex";
-}
-
 // EDIT BARANG
 function editItem(id) {
     const item = items.find(item => item.id === id);
     if (!item) return;
 
+    clearFormErrors(ITEM_ERROR_FIELDS);
     document.getElementById("editId").value = item.id;
     document.getElementById("code").value = item.code;
     document.getElementById("name").value = item.name;

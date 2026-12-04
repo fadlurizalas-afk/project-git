@@ -43,12 +43,12 @@
                 <span>Administrator</span>
             </a>
         </nav>
-
-        <div class="sidebar-footer">
-            <strong>Kelompok 3</strong>
-            <small>Inventory Management</small>
-        </div>
     </aside>
+
+    <div class="sidebar-footer">
+        <strong>Kelompok 3</strong>
+        <small>Inventory Management</small>
+    </div>
 
     <main class="main-content">
 
@@ -103,17 +103,16 @@
                                 <h5 class="card-title fw-bold mb-3">Pengaturan & Kontrol Data</h5>
                                 <div class="mb-3">
                                     <label class="form-label fw-bold small">Batas Minimum Stok Default</label>
-                                    <input type="number" id="defaultMinStock" class="form-control bg-light" value="5"
-                                        min="1">
+                                    <input type="number" id="defaultMinStock" class="form-control" value="5" min="1">
                                     <small class="error-text" id="defaultMinStockError"></small>
                                 </div>
 
                                 <hr>
 
                                 <div class="d-flex flex-wrap gap-2">
-                                    <button type="button" class="btn btn-outline-success btn-sm"
-                                        onclick="exportInventoryJSON()">
-                                        Export Data (JSON)
+                                    <button type="button" class="btn btn-primary btn-sm"
+                                        onclick="saveDefaultMinStock()">
+                                        Simpan Minimal Stok
                                     </button>
                                     <button type="button" class="btn btn-outline-danger btn-sm"
                                         onclick="resetSystemData()">
@@ -129,28 +128,16 @@
                     <div class="card-body">
                         <h5 class="card-title fw-bold mb-3">Ringkasan Kontrol Sistem</h5>
                         <div class="row text-center g-3" id="adminSummaryStats">
-                            <div class="col-6 col-md-3">
-                                <div class="p-3 bg-light rounded">
-                                    <small class="text-muted d-block">Total Kategori</small>
-                                    <strong class="fs-5" id="adminTotalCategories">0</strong>
-                                </div>
-                            </div>
-                            <div class="col-6 col-md-3">
+                            <div class="col-6">
                                 <div class="p-3 bg-light rounded">
                                     <small class="text-muted d-block">Total Transaksi</small>
                                     <strong class="fs-5" id="adminTotalTransactions">0</strong>
                                 </div>
                             </div>
-                            <div class="col-6 col-md-3">
+                            <div class="col-6">
                                 <div class="p-3 bg-light rounded">
-                                    <small class="text-muted d-block">Barang Habis</small>
-                                    <strong class="fs-5 text-danger" id="adminOutOfStock">0</strong>
-                                </div>
-                            </div>
-                            <div class="col-6 col-md-3">
-                                <div class="p-3 bg-light rounded">
-                                    <small class="text-muted d-block">Status Penyimpanan</small>
-                                    <strong class="fs-6 text-success">LocalStorage Aktif</strong>
+                                    <small class="text-muted d-block">Barang di Bawah Minimum</small>
+                                    <strong class="fs-5 text-danger" id="adminBelowMinimum">0</strong>
                                 </div>
                             </div>
                         </div>
