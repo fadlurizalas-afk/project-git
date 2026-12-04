@@ -388,3 +388,24 @@ td {
         flex-direction: column;
     }
 }
+.chart-panel {
+    margin-top: 20px;
+}
+
+.chart-wrapper {
+    position: relative;
+    height: 320px;
+    width: 100%;
+}
+
+@media (max-width: 700px) {
+    .chart-wrapper {
+        height: 240px;
+    }
+}
+.input-group input,
+.input-group .form-control {
+    width: auto;
+    flex: 1 1 auto;
+    margin-bottom: 0;
+}
