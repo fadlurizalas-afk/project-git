@@ -1,12 +1,20 @@
-
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stockify - Inventory Management</title>
     <link rel="stylesheet" href="style.css">
+    <script>
+        const savedTheme = localStorage.getItem("theme");
+        if (savedTheme === "dark" || savedTheme === "light") {
+            document.documentElement.setAttribute("data-theme", savedTheme);
+        }
+    </script>
+    <script src="https://kit.fontawesome.com/59682d6de8.js" crossorigin="anonymous"></script>
 </head>
+
 <body>
 
     <aside class="sidebar">
@@ -32,7 +40,12 @@
                 <h1>Inventory Dashboard</h1>
                 <p>Kelola persediaan barang dengan mudah.</p>
             </div>
-            <div class="profile">Administrator</div>
+            <div class="header-actions d-flex flex-row ">
+                <button id="themeToggle" type="button" class="btn-secondary theme-toggle m-1 mt-0 mb-0" aria-label="Ganti tema">
+                    Dark Mode
+                </button>
+                <div class="profile m-1 mt-0 mb-0">Administrator</div>
+            </div>
         </header>
 
         <!-- DASHBOARD -->
@@ -77,11 +90,7 @@
             </div>
 
             <div class="toolbar">
-                <input
-                    type="text"
-                    id="searchInput"
-                    placeholder="Cari nama atau kode barang..."
-                >
+                <input type="text" id="searchInput" placeholder="Cari nama atau kode barang...">
 
                 <select id="categoryFilter">
                     <option value="">Semua Kategori</option>
@@ -92,7 +101,7 @@
                 </select>
             </div>
 
-            <div class="table-container">
+            <div class="table-container d-flex flex-column">
                 <table>
                     <thead>
                         <tr>
@@ -108,6 +117,7 @@
 
                     <tbody id="itemTable"></tbody>
                 </table>
+                <div id="pagination" class="pagination align-item-flex-end"></div>
             </div>
 
         </section>
@@ -225,4 +235,5 @@
 
     <script src="script.js"></script>
 </body>
+
 </html>
