@@ -1,5 +1,6 @@
 const STORAGE_KEY = "inventory_management";
 const TRANSACTION_KEY = "inventory_transactions";
+
 const ADMIN_PROFILE_KEY = "inventory_admin_profile";
 const ADMIN_SETTINGS_KEY = "inventory_admin_settings";
 const DEFAULT_ITEMS = [];
@@ -13,15 +14,45 @@ const DEFAULT_ADMIN_SETTINGS = {
     defaultMinStock: 5
 };
 
-let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_ITEMS);
 let transactions = JSON.parse(localStorage.getItem(TRANSACTION_KEY)) || [];
 let adminProfile = JSON.parse(localStorage.getItem(ADMIN_PROFILE_KEY)) || { ...DEFAULT_ADMIN_PROFILE };
 let adminSettings = JSON.parse(localStorage.getItem(ADMIN_SETTINGS_KEY)) || { ...DEFAULT_ADMIN_SETTINGS };
 let monthlyChartInstance = null;
 
+// Ambil data dari LocalStorage
+let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
+    {
+        id: 1,
+        code: "BRG001",
+        name: "Laptop Asus",
+        category: "Elektronik",
+        price: 7500000,
+        stock: 10,
+        minimum: 3
+    },
+    {
+        id: 2,
+        code: "BRG002",
+        name: "Mouse Wireless",
+        category: "Elektronik",
+        price: 85000,
+        stock: 4,
+        minimum: 5
+    },
+    {
+        id: 3,
+        code: "BRG003",
+        name: "Buku Tulis",
+        category: "ATK",
+        price: 5000,
+        stock: 50,
+        minimum: 10
+    }
+];
+
 function saveData() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    localStorage.setItem(TRANSACTION_KEY, JSON.stringify(transactions));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  localStorage.setItem(TRANSACTION_KEY, JSON.stringify(transactions));
 }
 
 function saveAdminData() {
@@ -47,22 +78,27 @@ function clearFormErrors(pairs) {
 }
 
 function rupiah(value) {
-    return new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        maximumFractionDigits: 0
-    }).format(value);
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(value);
 }
 
 function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, char => ({
+  return String(value).replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
+        "'": "&#39;",
+      })[char],
+  );
 }
+
 
 // fungsi button toggle sidebar
 function setupSidebarToggle() {
@@ -176,146 +212,65 @@ function setupNavigation() {
 
 // DASHBOARD
 function renderDashboard() {
-    document.getElementById("totalItems").textContent = items.length;
+  document.getElementById("totalItems").textContent = items.length;
 
-    const totalStock = items.reduce((total, item) => total + item.stock, 0);
+    const totalStock = items.reduce(
+        (total, item) => total + item.stock, 0
+    );
+
     document.getElementById("totalStock").textContent = totalStock;
 
-    const lowStock = items.filter(item => item.stock <= item.minimum).length;
+    const lowStock = items.filter(
+        item => item.stock <= item.minimum
+    ).length;
+
     document.getElementById("lowStock").textContent = lowStock;
 
-    const totalValue = items.reduce((total, item) => total + item.price * item.stock, 0);
-    document.getElementById("totalValue").textContent = rupiah(totalValue);
-}
+    const totalValue = items.reduce(
+        (total, item) => total + item.price * item.stock, 0
+    );
 
-// GRAFIK INVENTORY PER BULAN (CHART.JS)
-function parseTransactionMonth(dateStr) {
-    if (!dateStr) return null;
-
-    // Coba parsing format ISO / standar Date dulu
-    const isoDate = new Date(dateStr);
-    if (!Number.isNaN(isoDate.getTime())) {
-        return isoDate.getMonth();
-    }
-
-    // Fallback format id-ID umum: "4/12/2026, 10.55.00" atau "04/12/2026 10:55:00"
-    const datePart = String(dateStr).split(",")[0].trim();
-    const parts = datePart.split(/[\/\-]/);
-    if (parts.length === 3) {
-        const monthNum = Number(parts[1]);
-        if (monthNum >= 1 && monthNum <= 12) {
-            return monthNum - 1;
-        }
-    }
-
-    return null;
-}
-
-function renderMonthlyChart() {
-    const canvas = document.getElementById("monthlyInventoryChart");
-    if (!canvas || typeof Chart === "undefined") return;
-
-    const monthLabels = [
-        "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-        "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
-    ];
-    const stockInPerMonth = Array(12).fill(0);
-    const stockOutPerMonth = Array(12).fill(0);
-
-    transactions.forEach(trx => {
-        const monthIndex = parseTransactionMonth(trx.date);
-        const qty = Number(trx.quantity) || 0;
-        if (monthIndex === null || qty <= 0) return;
-
-        if (trx.type === "Masuk") {
-            stockInPerMonth[monthIndex] += qty;
-        } else if (trx.type === "Keluar") {
-            stockOutPerMonth[monthIndex] += qty;
-        }
-    });
-
-    if (monthlyChartInstance) {
-        monthlyChartInstance.destroy();
-    }
-
-    monthlyChartInstance = new Chart(canvas.getContext("2d"), {
-        type: "bar",
-        data: {
-            labels: monthLabels,
-            datasets: [
-                {
-                    label: "Stok Masuk (Unit)",
-                    data: stockInPerMonth,
-                    backgroundColor: "rgba(22, 134, 79, 0.75)",
-                    borderColor: "rgb(22, 134, 79)",
-                    borderWidth: 1,
-                    borderRadius: 6
-                },
-                {
-                    label: "Stok Keluar (Unit)",
-                    data: stockOutPerMonth,
-                    backgroundColor: "rgba(229, 154, 38, 0.75)",
-                    borderColor: "rgb(229, 154, 38)",
-                    borderWidth: 1,
-                    borderRadius: 6
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: {
-                mode: "index",
-                intersect: false
-            },
-            plugins: {
-                legend: {
-                    position: "top"
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        precision: 0
-                    }
-                }
-            }
-        }
-    });
+    document.getElementById("totalValue").textContent =
+        rupiah(totalValue);
 }
 
 // STATUS BARANG
 function getStatus(item) {
-    if (item.stock === 0) {
-        return `<span class="status empty">Habis</span>`;
-    }
+  if (item.stock === 0) {
+    return `<span class="status empty">Habis</span>`;
+  }
 
-    if (item.stock <= item.minimum) {
-        return `<span class="status low">Menipis</span>`;
-    }
+  if (item.stock <= item.minimum) {
+    return `<span class="status low">Menipis</span>`;
+  }
 
-    return `<span class="status available">Tersedia</span>`;
+  return `<span class="status available">Tersedia</span>`;
 }
 
 // TAMPILKAN BARANG
 function renderItems() {
-    const search = document.getElementById("searchInput").value.toLowerCase();
-    const category = document.getElementById("categoryFilter").value;
+    const search = document
+        .getElementById("searchInput").value.toLowerCase();
 
-    const filteredItems = items.filter(item => {
-        const matchSearch =
-            item.name.toLowerCase().includes(search) ||
-            item.code.toLowerCase().includes(search);
+    const category = document
+        .getElementById("categoryFilter").value;
 
-        const matchCategory = category === "" || item.category === category;
+  const filteredItems = items.filter((item) => {
+    const matchSearch =
+      item.name.toLowerCase().includes(search) ||
+      item.code.toLowerCase().includes(search);
 
-        return matchSearch && matchCategory;
-    });
+        const matchCategory =
+            category === "" || item.category === category;
 
-    const table = document.getElementById("itemTable");
+    return matchSearch && matchCategory;
+  });
 
-    table.innerHTML = filteredItems.map(item => `
+  const table = document.getElementById("itemTable");
+
+  table.innerHTML = filteredItems
+    .map(
+      (item) => `
         <tr>
             <td>${escapeHTML(item.code)}</td>
             <td><strong>${escapeHTML(item.name)}</strong></td>
@@ -332,7 +287,9 @@ function renderItems() {
                 </div>
             </td>
         </tr>
-    `).join("");
+    `,
+    )
+    .join("");
 }
 
 // HALAMAN ADMINISTRATOR
@@ -486,12 +443,6 @@ function renderAll() {
     renderDashboard();
     renderItems();
     renderTransactions();
-    renderMonthlyChart();
-    renderAdminPage();
-
-    if (typeof AOS !== "undefined") {
-        AOS.refresh();
-    }
 }
 
 // MODAL BARANG
@@ -505,82 +456,47 @@ const ITEM_ERROR_FIELDS = [
 
 function openModal() {
     document.getElementById("itemForm").reset();
-    clearFormErrors(ITEM_ERROR_FIELDS);
     document.getElementById("editId").value = "";
-    document.getElementById("minimum").value = adminSettings.defaultMinStock || 5;
     document.getElementById("modalTitle").textContent = "Tambah Barang";
+
     document.getElementById("itemModal").style.display = "flex";
 }
 
 function closeModal() {
-    document.getElementById("itemModal").style.display = "none";
+  document.getElementById("itemModal").style.display = "none";
 }
 
-document.getElementById("itemForm").addEventListener("submit", async function (e) {
+// TAMBAH DAN EDIT BARANG
+document.getElementById("itemForm").addEventListener("submit", function(e) {
     e.preventDefault();
-    clearFormErrors(ITEM_ERROR_FIELDS);
 
     const id = document.getElementById("editId").value;
     const code = document.getElementById("code").value.trim().toUpperCase();
-    const name = document.getElementById("name").value.trim();
-    const category = document.getElementById("category").value;
-    const priceRaw = document.getElementById("price").value.trim();
-    const stockRaw = document.getElementById("stock").value.trim();
 
-    const price = Number(priceRaw);
-    const stock = Number(stockRaw);
-    const minimum = Number(document.getElementById("minimum").value) || 5;
-    let valid = true;
+    const duplicate = items.some(item =>
+        item.code.toLowerCase() === code.toLowerCase() &&
+        String(item.id) !== id
+    );
 
-    if (!code) {
-        setFieldError("code", "codeError", "Kode barang tidak boleh kosong.");
-        valid = false;
-    } else {
-        const duplicate = items.some(item =>
-            item.code.toLowerCase() === code.toLowerCase() &&
-            String(item.id) !== id
-        );
-        if (duplicate) {
-            setFieldError("code", "codeError", "Kode barang sudah digunakan.");
-            valid = false;
-        }
+    if (duplicate) {
+        alert("Kode barang sudah digunakan!");
+        return;
     }
-
-    if (!name) {
-        setFieldError("name", "nameError", "Nama barang tidak boleh kosong.");
-        valid = false;
-    }
-
-    if (!category) {
-        setFieldError("category", "categoryError", "Kategori wajib dipilih.");
-        valid = false;
-    }
-
-    if (priceRaw === "" || Number.isNaN(price) || price < 0) {
-        setFieldError("price", "priceError", "Harga satuan tidak boleh kosong (minimal 0).");
-        valid = false;
-    }
-
-    if (stockRaw === "" || !Number.isInteger(stock) || stock < 0) {
-        setFieldError("stock", "stockError", "Jumlah stok tidak boleh kosong (bilangan bulat minimal 0).");
-        valid = false;
-    }
-
-    if (!valid) return;
 
     const data = {
         id: id ? Number(id) : Date.now(),
         code,
-        name,
-        category,
-        price,
-        stock,
-        minimum
+        name: document.getElementById("name").value.trim(),
+        category: document.getElementById("category").value,
+        price: Number(document.getElementById("price").value),
+        stock: Number(document.getElementById("stock").value),
+        minimum: Number(document.getElementById("minimum").value)
     };
 
     if (id) {
         const oldItem = items.find(item => item.id === Number(id));
-        if (oldItem && oldItem.stock !== data.stock) {
+
+        if (oldItem.stock !== data.stock) {
             transactions.push({
                 date: new Date().toLocaleString("id-ID"),
                 name: data.name,
@@ -589,13 +505,14 @@ document.getElementById("itemForm").addEventListener("submit", async function (e
                 note: "Penyesuaian stok saat edit"
             });
         }
-        items = items.map(item => item.id === Number(id) ? data : item);
-        saveData();
-        renderAll();
-        closeModal();
-        await showAlert("Berhasil", "Data barang berhasil diperbarui.", "success");
+
+        items = items.map(item =>
+            item.id === Number(id) ? data : item
+        );
+
     } else {
         items.push(data);
+
         if (data.stock > 0) {
             transactions.push({
                 date: new Date().toLocaleString("id-ID"),
@@ -605,19 +522,19 @@ document.getElementById("itemForm").addEventListener("submit", async function (e
                 note: "Stok awal"
             });
         }
-        saveData();
-        renderAll();
-        closeModal();
-        await showAlert("Berhasil", "Barang baru berhasil ditambahkan.", "success");
     }
+
+    saveData();
+    renderAll();
+    closeModal();
 });
 
 // EDIT BARANG
 function editItem(id) {
     const item = items.find(item => item.id === id);
+
     if (!item) return;
 
-    clearFormErrors(ITEM_ERROR_FIELDS);
     document.getElementById("editId").value = item.id;
     document.getElementById("code").value = item.code;
     document.getElementById("name").value = item.name;
@@ -626,118 +543,96 @@ function editItem(id) {
     document.getElementById("stock").value = item.stock;
     document.getElementById("minimum").value = item.minimum;
 
-    document.getElementById("modalTitle").textContent = "Edit Barang";
-    document.getElementById("itemModal").style.display = "flex";
+  document.getElementById("modalTitle").textContent = "Edit Barang";
+  document.getElementById("itemModal").style.display = "flex";
 }
 
 // HAPUS BARANG
-async function deleteItem(id) {
+function deleteItem(id) {
     const item = items.find(item => item.id === id);
+
     if (!item) return;
 
-    const confirmed = await confirmAction(
-        "Hapus Barang?",
-        `Yakin ingin menghapus ${item.name}?`,
-        "Ya, hapus"
-    );
-
-    if (confirmed) {
+    if (confirm(`Yakin ingin menghapus ${item.name}?`)) {
         items = items.filter(item => item.id !== id);
+
         saveData();
         renderAll();
-        await showAlert("Terhapus", `${item.name} telah dihapus dari inventaris.`, "success");
     }
 }
 
 // MODAL STOK
 function openStockModal(id, type) {
     const item = items.find(item => item.id === id);
+
     if (!item) return;
 
     document.getElementById("stockForm").reset();
-    setFieldError("quantity", "quantityError", "");
     document.getElementById("stockItemId").value = id;
     document.getElementById("stockType").value = type;
 
-    document.getElementById("stockModalTitle").textContent =
-        type === "in" ? "Stok Masuk" : "Stok Keluar";
+  document.getElementById("stockModalTitle").textContent =
+    type === "in" ? "Stok Masuk" : "Stok Keluar";
 
-    document.getElementById("selectedItem").textContent =
-        `${item.name} | Stok saat ini: ${item.stock}`;
+  document.getElementById("selectedItem").textContent =
+    `${item.name} | Stok saat ini: ${item.stock}`;
 
-    document.getElementById("stockModal").style.display = "flex";
+  document.getElementById("stockModal").style.display = "flex";
 }
 
 function closeStockModal() {
-    document.getElementById("stockModal").style.display = "none";
+  document.getElementById("stockModal").style.display = "none";
 }
 
 // PROSES STOK MASUK DAN KELUAR
-function openStockModal(id, type) {
-    const item = items.find(item => item.id === id);
-    if (!item) return;
-
-    document.getElementById("stockForm").reset();
-    setFieldError("quantity", "quantityError", "");
-    document.getElementById("stockItemId").value = id;
-    document.getElementById("stockType").value = type;
-
-    document.getElementById("stockModalTitle").textContent =
-        type === "in" ? "Stok Masuk" : "Stok Keluar";
-
-    document.getElementById("selectedItem").textContent =
-        `${item.name} | Stok saat ini: ${item.stock}`;
-
-    document.getElementById("stockModal").style.display = "flex";
-}
-
-document.getElementById("stockForm").addEventListener("submit", async function (e) {
+document.getElementById("stockForm").addEventListener("submit", function(e) {
     e.preventDefault();
-    setFieldError("quantity", "quantityError", "");
 
     const id = Number(document.getElementById("stockItemId").value);
     const type = document.getElementById("stockType").value;
-    const qtyRaw = document.getElementById("quantity").value.trim();
-    const quantity = Number(qtyRaw);
+    const quantity = Number(document.getElementById("quantity").value);
     const note = document.getElementById("note").value.trim();
 
-    const item = items.find(item => item.id === id);
+  const item = items.find((item) => item.id === id);
 
-    if (!item || qtyRaw === "" || !Number.isInteger(quantity) || quantity <= 0) {
-        setFieldError("quantity", "quantityError", "Jumlah tidak boleh kosong (minimal 1).");
+    if (!item || !Number.isInteger(quantity) || quantity <= 0) {
+        alert("Jumlah transaksi tidak valid!");
         return;
     }
 
     if (type === "out" && quantity > item.stock) {
-        setFieldError("quantity", "quantityError", `Stok tidak mencukupi (tersedia: ${item.stock} unit).`);
+        alert("Stok tidak mencukupi!");
         return;
     }
 
-    if (type === "in") {
-        item.stock += quantity;
-    } else {
-        item.stock -= quantity;
-    }
+  if (type === "in") {
+    item.stock += quantity;
+  } else {
+    item.stock -= quantity;
+  }
 
-    transactions.push({
-        date: new Date().toLocaleString("id-ID"),
-        name: item.name,
-        type: type === "in" ? "Masuk" : "Keluar",
-        quantity,
-        note: note || "-"
-    });
+  transactions.push({
+    date: new Date().toLocaleString("id-ID"),
+    name: item.name,
+    type: type === "in" ? "Masuk" : "Keluar",
+    quantity,
+    note: note || "-",
+  });
 
     saveData();
     renderAll();
     closeStockModal();
-    await showAlert("Transaksi Tercatat", `Stok ${item.name} berhasil diperbarui.`, "success");
 });
 
 // RIWAYAT TRANSAKSI
 function renderTransactions() {
-    const table = document.getElementById("transactionTable");
+  const table = document.getElementById("transactionTable");
 
-    table.innerHTML = transactions.slice().reverse().map(t => `
+  table.innerHTML = transactions
+    .slice()
+    .reverse()
+    .map(
+      (t) => `
         <tr>
             <td>${escapeHTML(t.date)}</td>
             <td>${escapeHTML(t.name)}</td>
@@ -749,12 +644,17 @@ function renderTransactions() {
             <td>${t.quantity} unit</td>
             <td>${escapeHTML(t.note)}</td>
         </tr>
-    `).join("");
+    `,
+    )
+    .join("");
 }
 
 // PENCARIAN DAN FILTER
-document.getElementById("searchInput").addEventListener("input", renderItems);
-document.getElementById("categoryFilter").addEventListener("change", renderItems);
+document.getElementById("searchInput")
+    .addEventListener("input", renderItems);
+
+document.getElementById("categoryFilter")
+    .addEventListener("change", renderItems);
 
 // INISIALISASI AOS & JALANKAN APLIKASI
 if (typeof AOS !== "undefined") {
