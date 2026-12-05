@@ -1,6 +1,24 @@
 const STORAGE_KEY = "inventory_management";
 const TRANSACTION_KEY = "inventory_transactions";
 
+const ADMIN_PROFILE_KEY = "inventory_admin_profile";
+const ADMIN_SETTINGS_KEY = "inventory_admin_settings";
+const DEFAULT_ITEMS = [];
+
+const DEFAULT_ADMIN_PROFILE = {
+    name: "Administrator",
+    role: "Kepala Gudang & Inventaris"
+};
+
+const DEFAULT_ADMIN_SETTINGS = {
+    defaultMinStock: 5
+};
+
+let transactions = JSON.parse(localStorage.getItem(TRANSACTION_KEY)) || [];
+let adminProfile = JSON.parse(localStorage.getItem(ADMIN_PROFILE_KEY)) || { ...DEFAULT_ADMIN_PROFILE };
+let adminSettings = JSON.parse(localStorage.getItem(ADMIN_SETTINGS_KEY)) || { ...DEFAULT_ADMIN_SETTINGS };
+let monthlyChartInstance = null;
+
 // Ambil data dari LocalStorage
 let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
     {
@@ -31,9 +49,6 @@ let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
         minimum: 10
     }
 ];
-
-let transactions =
-    JSON.parse(localStorage.getItem(TRANSACTION_KEY)) || [];
 
 function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -83,6 +98,7 @@ function escapeHTML(value) {
       })[char],
   );
 }
+
 
 // fungsi button toggle sidebar
 function setupSidebarToggle() {
