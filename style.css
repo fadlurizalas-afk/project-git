@@ -51,7 +51,7 @@ body {
 }
 
 .sidebar-toggle-btn:hover {
-    background: #345da5;
+    background: var(--sidebar-active);
 }
 
 .sidebar nav {
@@ -104,7 +104,7 @@ body.sidebar-open .sidebar-toggle-btn i {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    color: #ffffff;
+    color: var(--bg-input);
     pointer-events: none;
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
@@ -198,7 +198,7 @@ body.sidebar-collapsed .main-content {
 /* PESAN ERROR VALIDASI (<small>) */
 .error-text {
     display: none;
-    color: #d33b3b;
+    color: var(--badge-err-text);
     font-size: 12px;
     margin-top: 4px;
     margin-bottom: 10px;
@@ -210,7 +210,7 @@ body.sidebar-collapsed .main-content {
 
 .input-invalid {
     border-color: #d33b3b !important;
-    background-color: #fffafa;
+    background-color: var(--white-input)
 }
 
 .modal-content label {
@@ -354,7 +354,7 @@ button {
 
 .btn-primary {
     background: var(--accent);
-    color: #ffffff;
+    color: var(--bg-surface)
 }
 
 .btn-primary:hover {
@@ -595,7 +595,7 @@ td {
 
 .page-btn.active {
     background: var(--accent);
-    color: #ffffff;
+    color: var(--bg-surface);
     border-color: var(--accent);
 }
 
@@ -698,6 +698,7 @@ td {
     --badge-err-bg: #ffe6e6;
     --badge-err-text: #d33b3b;
     --edit-bg: #e8efff;
+    --white-input :#fff4fa;
 }
 
 :root[data-theme="dark"] {

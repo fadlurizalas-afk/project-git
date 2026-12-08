@@ -668,3 +668,202 @@ closeModal();
 setupSidebarToggle();
 setupNavigation();
 renderAll();
+
+
+// THEME
+// DARK MODE TOGGLE
+const THEME_STORAGE_KEY = "theme";
+const themeToggleBtn = document.getElementById("themeToggle");
+const darkMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+function getSavedTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    return saved === "dark" || saved === "light" ? saved : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function setSavedTheme(theme) {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch (err) {
+    // Tetap lanjut meski gagal menyimpan ke localStorage
+  }
+}
+
+function isDarkThemeActive() {
+  const saved = document.documentElement.getAttribute("data-theme");
+  if (saved === "dark" || saved === "light") {
+    return saved === "dark";
+  }
+  return darkMediaQuery.matches;
+}
+
+function renderThemeButton() {
+  if (!themeToggleBtn) return;
+  const isDark = isDarkThemeActive();
+  themeToggleBtn.textContent = isDark ? " Dark Mode" : " Light Mode";
+  themeToggleBtn.setAttribute("aria-pressed", String(isDark));
+}
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener("click", () => {
+    const nextTheme = isDarkThemeActive() ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", nextTheme);
+    localStorage.setItem("theme", nextTheme);
+    renderThemeButton();
+  });
+}
+
+darkMediaQuery.addEventListener("change", () => {
+  if (!document.documentElement.hasAttribute("data-theme")) {
+    renderThemeButton();
+  }
+});
+
+renderThemeButton();
+
+// PAGINATION
+
+// TAMPILKAN BARANG (DENGAN PAGINATION)
+function renderItems() {
+  const search = document.getElementById("searchInput").value.toLowerCase();
+
+  const category = document.getElementById("categoryFilter").value;
+
+  const filteredItems = items.filter((item) => {
+    const matchSearch =
+      item.name.toLowerCase().includes(search) ||
+      item.code.toLowerCase().includes(search);
+
+    const matchCategory = category === "" || item.category === category;
+
+    return matchSearch && matchCategory;
+  });
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredItems.length / ITEMS_PER_PAGE),
+  );
+
+  // Jaga agar currentPage tidak melebihi total halaman (misal setelah hapus data)
+  if (currentPage > totalPages) {
+    currentPage = totalPages;
+  }
+
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const paginatedItems = filteredItems.slice(
+    startIndex,
+    startIndex + ITEMS_PER_PAGE,
+  );
+
+  const table = document.getElementById("itemTable");
+
+  if (paginatedItems.length === 0) {
+    table.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty-state">Tidak ada data barang yang sesuai.</td>
+            </tr>
+        `;
+  } else {
+    table.innerHTML = paginatedItems
+      .map(
+        (item) => `
+            <tr>
+                <td>${escapeHTML(item.code)}</td>
+                <td><strong>${escapeHTML(item.name)}</strong></td>
+                <td>${escapeHTML(item.category)}</td>
+                <td>${rupiah(item.price)}</td>
+                <td>${item.stock} unit</td>
+                <td>${getStatus(item)}</td>
+
+                <td>
+                    <div class="action-buttons">
+
+                        <button class="in-btn"
+                            onclick="openStockModal(${item.id}, 'in')">
+                            + Masuk
+                        </button>
+
+                        <button class="out-btn"
+                            onclick="openStockModal(${item.id}, 'out')">
+                            - Keluar
+                        </button>
+
+                        <button class="edit-btn"
+                            onclick="editItem(${item.id})">
+                            Edit
+                        </button>
+
+                        <button class="delete-btn"
+                            onclick="deleteItem(${item.id})">
+                            Hapus
+                        </button>
+
+                    </div>
+                </td>
+            </tr>
+        `,
+      )
+      .join("");
+  }
+
+  renderPagination(filteredItems.length, totalPages);
+}
+
+// RENDER TOMBOL HALAMAN (1, 2, DST.)
+function renderPagination(totalItems, totalPages) {
+  const container = document.getElementById("pagination");
+  if (!container) return;
+
+  if (totalItems === 0) {
+    container.innerHTML = "";
+    return;
+  }
+
+  let buttonsHTML = `
+        <button type="button" class="page-btn" ${currentPage === 1 ? "disabled" : ""} onclick="goToPage(${currentPage - 1})">
+            &laquo;
+        </button>
+    `;
+
+  for (let page = 1; page <= totalPages; page++) {
+    buttonsHTML += `
+            <button
+                type="button"
+                class="page-btn ${page === currentPage ? "active" : ""}"
+                onclick="goToPage(${page})"
+            >
+                ${page}
+            </button>
+        `;
+  }
+
+  buttonsHTML += `
+        <button type="button" class="page-btn" ${currentPage === totalPages ? "disabled" : ""} onclick="goToPage(${currentPage + 1})">
+            &raquo;
+        </button>
+    `;
+
+  container.innerHTML = `
+        <span class="pagination-info">Halaman ${currentPage} dari ${totalPages} (${totalItems} barang)</span>
+        <div class="pagination-buttons">${buttonsHTML}</div>
+    `;
+}
+
+function goToPage(page) {
+  currentPage = page;
+  renderItems();
+}
+
+document.getElementById("searchInput").addEventListener("input", () => {
+  currentPage = 1;
+  renderItems();
+});
+
+document.getElementById("categoryFilter").addEventListener("change", () => {
+  currentPage = 1;
+  renderItems();
+});
