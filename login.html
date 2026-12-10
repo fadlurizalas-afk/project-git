@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Stockify Inventory Management</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="auth-body">
+    <div id="toastBox" class="toast-box"></div>
+
+    <div class="auth-split-container">
+      <!-- PANEL KIRI: BRANDING & INFO -->
+      <div class="auth-banner">
+        <div class="banner-top">
+          <h2>📦 Stockify</h2>
+          <span class="badge-system">INVENTORY SYSTEM v2.0</span>
+        </div>
+        <div class="banner-content">
+          <h1>Kelola Stok & Transaksi Lebih Akurat.</h1>
+          <p>
+            Pantau ketersediaan barang, cegah kehabisan stok, dan catat riwayat
+            keluar-masuk secara real-time dalam satu dashboard terpadu.
+          </p>
+          <ul class="banner-features">
+            <li>✔ Monitoring stok menipis otomatis</li>
+            <li>✔ Pencatatan riwayat transaksi terstruktur</li>
+            <li>✔ Manajemen multi-akun & hak akses</li>
+          </ul>
+        </div>
+        <div class="banner-footer">
+          <small>Kelompok Sahabat • Project Git & Inventory</small>
+        </div>
+      </div>
+
+      <!-- PANEL KANAN: FORM LOGIN -->
+      <div class="auth-form-side">
+        <div class="auth-card">
+          <h3 class="auth-title">Selamat Datang Kembali</h3>
+          <p class="auth-desc">
+            Masukkan kredensial akun Anda untuk mengakses dashboard.
+          </p>
+
+          <form id="loginForm">
+            <label for="loginUsername">Username</label>
+            <input
+              type="text"
+              id="loginUsername"
+              placeholder="Contoh: admin"
+              required
+            />
+
+            <label for="loginPassword">Password</label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="loginPassword"
+                placeholder="Masukkan password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-pass"
+                onclick="togglePassword('loginPassword', this)"
+              >
+                👁️
+              </button>
+            </div>
+
+            <div class="auth-options">
+              <label class="remember-me">
+                <input type="checkbox" id="rememberMe" /> Ingat username saya
+              </label>
+            </div>
+
+            <p id="loginError" class="auth-error"></p>
+
+            <button type="submit" class="btn-primary auth-btn">
+              Masuk ke Dashboard →
+            </button>
+          </form>
+
+          <div class="auth-footer">
+            Belum memiliki akun? <a href="register.html">Daftar Sekarang</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
