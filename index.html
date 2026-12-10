@@ -1,237 +1,239 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stockify - Inventory Management</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css">
     <script>
-      if (!localStorage.getItem("inventory_current_user")) {
-        window.location.href = "login.html";
-      }
+        const savedTheme = localStorage.getItem("theme");
+        if (savedTheme === "dark" || savedTheme === "light") {
+            document.documentElement.setAttribute("data-theme", savedTheme);
+        }
     </script>
-  </head>
-  <body>
+    <script src="https://kit.fontawesome.com/59682d6de8.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+
     <aside class="sidebar">
-      <h2>📦 Stockify</h2>
-      <p class="subtitle">INVENTORY SYSTEM</p>
+        <h2>📦 Stockify</h2>
+        <p class="subtitle">INVENTORY SYSTEM</p>
 
-      <nav>
-        <a href="#dashboard" class="active">Dashboard</a>
-        <a href="#inventory">Data Barang</a>
-        <a href="#transactions">Riwayat Transaksi</a>
-      </nav>
+        <nav>
+            <a href="#dashboard" class="active">Dashboard</a>
+            <a href="#inventory">Data Barang</a>
+            <a href="#transactions">Riwayat Transaksi</a>
+        </nav>
 
-      <div class="sidebar-footer">
-        <strong>Kelompok 3</strong>
-        <small>Inventory Management</small>
-      </div>
+        <div class="sidebar-footer">
+            <strong>Kelompok 3</strong>
+            <small>Inventory Management</small>
+        </div>
     </aside>
 
     <main class="main-content">
-      <header class="header">
-        <div>
-          <h1>Inventory Dashboard</h1>
-          <p>Kelola persediaan barang dengan mudah.</p>
-        </div>
-        <div
-          class="profile"
-          style="display: flex; align-items: center; gap: 12px"
-        >
-          <div style="text-align: right">
-            <strong id="loggedUserName" style="display: block; color: #17243a"
-              >Administrator</strong
-            >
-            <small id="loggedUserRole" style="color: #7b8798; font-size: 11px"
-              >Administrator</small
-            >
-          </div>
-          <button
-            type="button"
-            class="delete-btn"
-            style="padding: 7px 12px; font-size: 12px"
-            onclick="logoutUser()"
-          >
-            Logout
-          </button>
-        </div>
-      </header>
 
-      <!-- DASHBOARD -->
-      <section id="dashboard">
-        <div class="stats">
-          <div class="stat-card">
-            <p>Jenis Barang</p>
-            <h2 id="totalItems">0</h2>
-          </div>
+        <header class="header">
+            <div>
+                <h1>Inventory Dashboard</h1>
+                <p>Kelola persediaan barang dengan mudah.</p>
+            </div>
+            <div class="header-actions d-flex flex-row ">
+                <button id="themeToggle" type="button" class="btn-secondary theme-toggle m-1 mt-0 mb-0" aria-label="Ganti tema">
+                    Dark Mode
+                </button>
+                <div class="profile m-1 mt-0 mb-0">Administrator</div>
+            </div>
+        </header>
 
-          <div class="stat-card">
-            <p>Total Stok</p>
-            <h2 id="totalStock">0</h2>
-          </div>
+        <!-- DASHBOARD -->
+        <section id="dashboard">
+            <div class="stats">
 
-          <div class="stat-card warning">
-            <p>Stok Menipis</p>
-            <h2 id="lowStock">0</h2>
-          </div>
+                <div class="stat-card">
+                    <p>Jenis Barang</p>
+                    <h2 id="totalItems">0</h2>
+                </div>
 
-          <div class="stat-card">
-            <p>Nilai Persediaan</p>
-            <h2 id="totalValue">Rp0</h2>
-          </div>
-        </div>
-      </section>
+                <div class="stat-card">
+                    <p>Total Stok</p>
+                    <h2 id="totalStock">0</h2>
+                </div>
 
-      <!-- INVENTORY -->
-      <section class="panel" id="inventory">
-        <div class="section-heading">
-          <div>
-            <h2>Data Barang</h2>
-            <p>Kelola seluruh barang inventaris.</p>
-          </div>
+                <div class="stat-card warning">
+                    <p>Stok Menipis</p>
+                    <h2 id="lowStock">0</h2>
+                </div>
 
-          <button class="btn-primary" onclick="openModal()">
-            + Tambah Barang
-          </button>
-        </div>
+                <div class="stat-card">
+                    <p>Nilai Persediaan</p>
+                    <h2 id="totalValue">Rp0</h2>
+                </div>
 
-        <div class="toolbar">
-          <input
-            type="text"
-            id="searchInput"
-            placeholder="Cari nama atau kode barang..."
-          />
+            </div>
+        </section>
 
-          <select id="categoryFilter">
-            <option value="">Semua Kategori</option>
-            <option value="Elektronik">Elektronik</option>
-            <option value="ATK">ATK</option>
-            <option value="Peralatan">Peralatan</option>
-            <option value="Konsumsi">Konsumsi</option>
-          </select>
-        </div>
+        <!-- INVENTORY -->
+        <section class="panel" id="inventory">
 
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Kode</th>
-                <th>Nama Barang</th>
-                <th>Kategori</th>
-                <th>Harga</th>
-                <th>Stok</th>
-                <th>Status</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
+            <div class="section-heading">
+                <div>
+                    <h2>Data Barang</h2>
+                    <p>Kelola seluruh barang inventaris.</p>
+                </div>
 
-            <tbody id="itemTable"></tbody>
-          </table>
-        </div>
-      </section>
+                <button class="btn-primary" onclick="openModal()">
+                    + Tambah Barang
+                </button>
+            </div>
 
-      <!-- TRANSACTIONS -->
-      <section class="panel" id="transactions">
-        <h2>Riwayat Transaksi</h2>
-        <p class="description">Riwayat barang masuk dan barang keluar.</p>
+            <div class="toolbar">
+                <input type="text" id="searchInput" placeholder="Cari nama atau kode barang...">
 
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Barang</th>
-                <th>Jenis Transaksi</th>
-                <th>Jumlah</th>
-                <th>Catatan</th>
-              </tr>
-            </thead>
+                <select id="categoryFilter">
+                    <option value="">Semua Kategori</option>
+                    <option value="Elektronik">Elektronik</option>
+                    <option value="ATK">ATK</option>
+                    <option value="Peralatan">Peralatan</option>
+                    <option value="Konsumsi">Konsumsi</option>
+                </select>
+            </div>
 
-            <tbody id="transactionTable"></tbody>
-          </table>
-        </div>
-      </section>
+            <div class="table-container d-flex flex-column">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Kode</th>
+                            <th>Nama Barang</th>
+                            <th>Kategori</th>
+                            <th>Harga</th>
+                            <th>Stok</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="itemTable"></tbody>
+                </table>
+                <div id="pagination" class="pagination align-item-flex-end"></div>
+            </div>
+
+        </section>
+
+        <!-- TRANSACTIONS -->
+        <section class="panel" id="transactions">
+
+            <h2>Riwayat Transaksi</h2>
+            <p class="description">
+                Riwayat barang masuk dan barang keluar.
+            </p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Barang</th>
+                            <th>Jenis Transaksi</th>
+                            <th>Jumlah</th>
+                            <th>Catatan</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="transactionTable"></tbody>
+                </table>
+            </div>
+
+        </section>
+
     </main>
 
     <!-- MODAL TAMBAH / EDIT BARANG -->
     <div class="modal" id="itemModal">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 id="modalTitle">Tambah Barang</h2>
-          <button class="close" onclick="closeModal()">×</button>
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2 id="modalTitle">Tambah Barang</h2>
+                <button class="close" onclick="closeModal()">×</button>
+            </div>
+
+            <form id="itemForm">
+
+                <input type="hidden" id="editId">
+
+                <label>Kode Barang</label>
+                <input type="text" id="code" required>
+
+                <label>Nama Barang</label>
+                <input type="text" id="name" required>
+
+                <label>Kategori</label>
+                <select id="category" required>
+                    <option value="">Pilih kategori</option>
+                    <option>Elektronik</option>
+                    <option>ATK</option>
+                    <option>Peralatan</option>
+                    <option>Konsumsi</option>
+                </select>
+
+                <label>Harga Satuan</label>
+                <input type="number" id="price" min="0" required>
+
+                <label>Jumlah Stok</label>
+                <input type="number" id="stock" min="0" required>
+
+                <label>Batas Minimum Stok</label>
+                <input type="number" id="minimum" min="0" value="5" required>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        Simpan
+                    </button>
+                </div>
+
+            </form>
         </div>
-
-        <form id="itemForm">
-          <input type="hidden" id="editId" />
-
-          <label>Kode Barang</label>
-          <input type="text" id="code" required />
-
-          <label>Nama Barang</label>
-          <input type="text" id="name" required />
-
-          <label>Kategori</label>
-          <select id="category" required>
-            <option value="">Pilih kategori</option>
-            <option>Elektronik</option>
-            <option>ATK</option>
-            <option>Peralatan</option>
-            <option>Konsumsi</option>
-          </select>
-
-          <label>Harga Satuan</label>
-          <input type="number" id="price" min="0" required />
-
-          <label>Jumlah Stok</label>
-          <input type="number" id="stock" min="0" required />
-
-          <label>Batas Minimum Stok</label>
-          <input type="number" id="minimum" min="0" value="5" required />
-
-          <div class="modal-actions">
-            <button type="button" class="btn-secondary" onclick="closeModal()">
-              Batal
-            </button>
-            <button type="submit" class="btn-primary">Simpan</button>
-          </div>
-        </form>
-      </div>
     </div>
 
     <!-- MODAL STOK MASUK / KELUAR -->
     <div class="modal" id="stockModal">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 id="stockModalTitle">Stok Masuk</h2>
-          <button class="close" onclick="closeStockModal()">×</button>
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h2 id="stockModalTitle">Stok Masuk</h2>
+                <button class="close" onclick="closeStockModal()">×</button>
+            </div>
+
+            <form id="stockForm">
+                <input type="hidden" id="stockItemId">
+                <input type="hidden" id="stockType">
+
+                <p id="selectedItem"></p>
+
+                <label>Jumlah</label>
+                <input type="number" id="quantity" min="1" required>
+
+                <label>Catatan</label>
+                <input type="text" id="note" placeholder="Contoh: Pembelian barang">
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeStockModal()">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        Simpan Transaksi
+                    </button>
+                </div>
+            </form>
         </div>
-
-        <form id="stockForm">
-          <input type="hidden" id="stockItemId" />
-          <input type="hidden" id="stockType" />
-
-          <p id="selectedItem"></p>
-
-          <label>Jumlah</label>
-          <input type="number" id="quantity" min="1" required />
-
-          <label>Catatan</label>
-          <input type="text" id="note" placeholder="Contoh: Pembelian barang" />
-
-          <div class="modal-actions">
-            <button
-              type="button"
-              class="btn-secondary"
-              onclick="closeStockModal()"
-            >
-              Batal
-            </button>
-            <button type="submit" class="btn-primary">Simpan Transaksi</button>
-          </div>
-        </form>
-      </div>
     </div>
 
     <script src="script.js"></script>
-  </body>
+</body>
+
 </html>
